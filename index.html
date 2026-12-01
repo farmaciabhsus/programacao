@@ -1103,6 +1103,10 @@ transparent 60%);
   }
   td select.base-select.alt{ border-color:var(--amber); background:var(--amber-bg); }
   td input:disabled{ opacity:.4; cursor:not-allowed; }
+  /* Campo 21 travado (calculado) x liberado (ruptura sem histórico) */
+  td input.editable-final.locked{ background:var(--calc-bg, #F1F3EE); border-style:dashed; cursor:not-allowed; }
+  td input.editable-final.liberado{ border-color:var(--amber); background:var(--amber-bg); }
+  td textarea.justif-input[readonly]{ background:#F1F3EE; color:var(--ink-soft); cursor:not-allowed; resize:none; }
   td textarea.justif-input{
     width:170px;
     min-height:38px;
@@ -1974,7 +1978,7 @@ campo.">i</span> em qualquer coluna para ver a orientação oficial de preenchim
           <tr>
             <th>Suficiência<br>estoque</th>
             <th><div class="th-flex">Suficiência<br>pedido<span class="hint" tabindex="0" data-tip="Indicador independente do semáforo de ruptura: fica verde quando a quantidade solicitada (programação sugerida) cobre a necessidade calculada do período futuro sem sobra relevante; fica âmbar quando o pedido excede a quantidade necessária em uma embalagem inteira ou mais; fica vermelho quando fica abaixo dela.">i</span></div></th>
-            <th><div class="th-flex"><span class="field-num optional">11</span>Item em<br>falta<span class="hint" tabindex="0" data-tip="Marque apenas quando o item está com estoque totalmente zerado (ruptura). Como não há estoque nem consumo recente para calcular automaticamente, marcar esta caixa classifica o item como risco de desabastecimento mesmo com os campos de consumo/estoque em 0, evitando que ele seja tratado como 'Sem dados'. Depois de marcar, escolha a base 'Pacientes com processo ativo' (15a) para o cálculo automático, ou informe manualmente a quantidade a pedir no campo 21 (Programação de ajuste) com justificativa (21a).">i</span></div></th>
+            <th><div class="th-flex"><span class="field-num optional">11</span>Item em<br>falta<span class="hint" tabindex="0" data-tip="Marque apenas quando o item está com estoque totalmente zerado (ruptura). Como não há estoque nem consumo recente para calcular automaticamente, marcar esta caixa classifica o item como risco de desabastecimento mesmo com os campos de consumo/estoque em 0, evitando que ele seja tratado como 'Sem dados'. Se também não houver consumo nos 3 meses informados, o campo 21 é liberado para você digitar a quantidade a pedir (e a justificativa 21a passa a ser exigida). Alternativa: escolha a base 'Pacientes com processo ativo' (15a), que calcula automaticamente.">i</span></div></th>
             <th class="col-nome" style="min-width:130px;">item(ns)</th>
             <th>Código SIGAF</th>
             <th><div class="th-flex"><span class="field-num">12</span>Quantidade por embalagem (un)<span class="hint" tabindex="0" data-tip="Quantidade por embalagem: quantidade de unidades farmacêuticas contida em cada
@@ -2025,12 +2029,20 @@ tabindex="0" data-tip="Atualmente o Ministério da Saúde não disponibiliza
 estoque de segurança às SES. Caso o município julgue necessário, poderá adotar
 até 20% de margem, de forma criteriosa e justificada. Se não for o caso, deixe em 0.">i</span></div></th>
 
-            <th><div class="th-flex"><span class="field-num">21</span>Quantitativo da programação de ajuste (un)<span class="hint"
-tabindex="0" data-tip="Sugerido automaticamente a partir da quantidade
+            <th><div class="th-flex"><span class="field-num">21</span>Quantitativo da programação de ajuste (un)<span class="hint" tabindex="0" data-tip="Quantidade que será lançada no pedido do SIGAF (antes do arredondamento à embalagem).
 
-necessária. Confira o valor e ajuste manualmente se necessário, conforme diretriz do Ministério da Saúde — este é o número final que vai para o pedido no SIGAF. Se o valor ficar acima da quantidade calculada pelo CMM, preencha a justificativa (21a).">i</span></div></th>
-            <th><div class="th-flex"><span class="field-num sub optional">21a</span>Justificativa para pedido acima do cálculo<span class="hint"
-tabindex="0" data-tip="Obrigatória sempre que a programação sugerida ficar acima da quantidade calculada pelo CMM — seja por uso de outra base de cálculo (15a) ou por ajuste manual do campo 21. Descreva o motivo (ex.: novos deferimentos, distribuição parcial nos meses anteriores, pacientes ativos sem retirada recente). O pedido segue com a quantidade informada e fica marcado para aprovação posterior, como no Siclom.">i</span></div></th>
+• Travado (padrão): o valor é calculado automaticamente e é igual à Quantidade necessária, conforme a base escolhida no 15a. Para alterar o resultado, corrija os campos de consumo, estoque, margem ou base de cálculo.
+
+• Liberado: somente para item em ruptura (campo 11 marcado) SEM consumo nos 3 meses, pois não há como calcular. Digite a quantidade a pedir. Qualquer valor acima de 0 fica acima da referência pelo CMM e exige a justificativa (21a).
+
+Se a condição deixar de valer (ex.: você desmarcar a ruptura ou informar consumo), o campo volta a ser travado e recalculado.">i</span></div></th>
+            <th><div class="th-flex"><span class="field-num sub optional">21a</span>Justificativa para pedido acima do cálculo<span class="hint" tabindex="0" data-tip="Explica por que o pedido ficou acima da referência pelo CMM.
+
+• Obrigatória quando a programação sugerida passa da Referência pelo CMM. Isso acontece em dois casos: (1) uso de base de cálculo diferente do CMM (15a); (2) quantidade digitada no campo 21 liberado, em item em ruptura sem histórico.
+
+• Bloqueada (cinza) quando o pedido está dentro do cálculo, pois não é exigida.
+
+Descreva o motivo (ex.: novos deferimentos, distribuição parcial nos meses anteriores, pacientes ativos sem retirada recente, item sem consumo por falta de estoque). O pedido segue com a quantidade informada e fica marcado para aprovação posterior, como no Siclom.">i</span></div></th>
             <th><div class="th-flex">Validação do pedido<span class="hint" tabindex="0" data-tip="Dentro do cálculo: programação sugerida igual ou abaixo da referência pelo CMM. Aguarda aprovação: acima da referência, com justificativa preenchida. Justificativa pendente: acima da referência, sem justificativa.">i</span></div></th>
             <th class="col-detail"><div class="th-flex">Data provável de ruptura mais próxima<span class="hint" tabindex="0" data-tip="Data final do período de cobertura vigente (Data Fim de Cobertura), calculada na primeira seção — data em que o estoque programado se esgota, caso não haja reposição.">i</span></div></th>
             <th class="col-detail"><div class="th-flex">Cobertura (dias)<span class="hint" tabindex="0" data-tip="Cobertura do período vigente, em dias corridos, calculada na primeira seção.">i</span></div></th>
@@ -2683,10 +2695,10 @@ const items = [
       <td><input type="number" min="0" value="0" data-key="${item.key}" data-col="receber"></td>
       <td><input type="number" min="0" max="20" value="0" data-key="${item.key}" data-col="margem"></td>
       <td><div class="prog-cell">
-        <input type="number" min="0" value="0" class="editable-final" data-key="${item.key}" data-col="programacao">
-        <span class="override-badge hint" tabindex="0" data-badge-key="${item.key}" data-tip="Valor ajustado manualmente pelo farmacêutico — diferente do cálculo automático." style="display:none;">✎</span>
+        <input type="number" min="0" value="0" class="editable-final locked" data-key="${item.key}" data-col="programacao" readonly>
+        <span class="override-badge hint" tabindex="0" data-badge-key="${item.key}" data-tip="Quantidade digitada manualmente (item em ruptura sem histórico de consumo), sem cálculo automático." style="display:none;">✎</span>
       </div></td>
-      <td><textarea class="justif-input" data-key="${item.key}" data-col="justificativa" rows="2" placeholder="Obrigatória se acima do cálculo"></textarea></td>
+      <td><textarea class="justif-input" data-key="${item.key}" data-col="justificativa" rows="2" placeholder="Não exigida (pedido dentro do cálculo)" readonly></textarea></td>
       <td class="sem-validacao"><span class="status-badge gray"><span class="dot"></span>Sem dados</span></td>
       <td class="result sem-ruptura col-detail">—</td>
       <td class="result sem-dias col-detail">0</td>
@@ -2733,9 +2745,11 @@ const items = [
       ['Estoque futuro', `estoque − a consumir − reservado − vencimento + a receber = ${v.estoque} − ${v.aConsumir} − ${v.reservado} − ${v.vencimento} + ${v.receber} = <b>${v.futuro}</b>`],
       ['Estoque de segurança', `consumo × meses de cobertura × margem = ${v.consumo} × ${v.mesesCobertura.toFixed(2)} × ${(v.margem/100).toFixed(2)} = <b>${v.seguranca}</b>`],
       ['Quantidade necessária', `(consumo × meses de cobertura) + segurança − futuro = (${v.consumo} × ${v.mesesCobertura.toFixed(2)}) + ${v.seguranca} − ${v.futuro} = <b>${v.necessaria}</b>`],
-      ['Programação (ajuste MS)', v.manual
-        ? `valor ajustado manualmente pelo farmacêutico = <b>${v.programacao}</b>`
-        : `= quantidade necessária = <b>${v.programacao}</b>`],
+      ['Programação (ajuste MS)', v.liberado
+        ? (v.manual
+            ? `campo liberado (ruptura sem histórico de consumo): quantidade digitada pelo farmacêutico = <b>${v.programacao}</b>`
+            : `campo liberado (ruptura sem histórico de consumo): aguardando a quantidade a pedir = <b>${v.programacao}</b>`)
+        : `campo travado = quantidade necessária = <b>${v.programacao}</b>`],
       ['Programação sugerida', `ceil(programação ÷ qtd. por embalagem) × qtd. por embalagem = ceil(${v.programacao} ÷ ${v.fe}) × ${v.fe} = <b>${v.sugerida}</b>`],
       ['Referência pelo CMM', `mesmo cálculo usando só o CMM: necessária = ${v.necessariaCMM} → ajustada à embalagem = <b>${v.sugeridaCMM}</b>`],
       ['Validação', v.acimaCalculo>0
@@ -3337,9 +3351,21 @@ receber, 0);
       const sugeridaCMM = fe>0 ? Math.ceil(necessariaCMM/fe)*fe : necessariaCMM;
 
       const progInput = document.querySelector(`input[data-key="${k}"][data-col="programacao"]`);
+      // Campo 21 travado (= quantidade necessária). Só é liberado para
+      // digitação quando o item está em ruptura SEM consumo nos 3 meses
+      // (não há como calcular). Ao voltar a ser travado, descarta o valor
+      // digitado e volta ao cálculo automático.
+      const liberaAjuste = ruptura && consumo===0;
+      if(!liberaAjuste) manualOverride[k] = false;
       if(!manualOverride[k]){
         progInput.value = necessaria;
       }
+      progInput.readOnly = !liberaAjuste;
+      progInput.classList.toggle('locked', !liberaAjuste);
+      progInput.classList.toggle('liberado', liberaAjuste);
+      progInput.title = liberaAjuste
+        ? 'Liberado: item em ruptura sem histórico de consumo. Digite a quantidade a pedir.'
+        : 'Travado: calculado automaticamente (= Quantidade necessária). É liberado apenas para item em ruptura sem consumo nos 3 meses.';
       const overrideBadge = document.querySelector(`.override-badge[data-badge-key="${k}"]`);
       if(overrideBadge) overrideBadge.style.display = manualOverride[k] ? 'inline-flex' : 'none';
       const programacao = parseFloat(progInput.value) || 0;
@@ -3351,7 +3377,16 @@ receber, 0);
       const justificativa = justifEl ? justifEl.value.trim() : '';
       const acimaCalculo = Math.max(sugerida - sugeridaCMM, 0);
       const justificada = justificativa.length > 0;
-      if(justifEl) justifEl.classList.toggle('obrigatoria', acimaCalculo>0 && !justificada);
+      if(justifEl){
+        justifEl.classList.toggle('obrigatoria', acimaCalculo>0 && !justificada);
+        // 21a só é editável quando exigida (acima do cálculo); se já houver
+        // texto, continua editável para que possa ser corrigido ou apagado.
+        justifEl.readOnly = !(acimaCalculo>0 || justificada);
+        justifEl.placeholder = acimaCalculo>0
+          ? (liberaAjuste ? 'Obrigatória: informe por que o item precisa deste pedido (ruptura sem histórico)'
+                          : 'Obrigatória: descreva o motivo do pedido acima do cálculo (base 15a)')
+          : 'Não exigida (pedido dentro do cálculo)';
+      }
       let valStatus, valLabel;
       if(acimaCalculo<=0){ valStatus='green'; valLabel='Dentro do cálculo'; }
       else if(justificada){ valStatus='amber'; valLabel='Aguarda aprovação'; }
@@ -3407,7 +3442,7 @@ receber, 0);
           : inconsistente
           ? `<span class="row-warning hint" tabindex="0" data-tip="Inconsistência: Reservado (${reservado}) + Vencimento próximo (${vencimento}) excede o Estoque disponível informado (${estoque}). Revise os valores.">⚠</span>`
           : semHistorico
-          ? `<span class="row-warning hint" tabindex="0" data-tip="Item em ruptura sem consumo registrado nos últimos 3 meses: não há como calcular automaticamente a quantidade necessária. A Programação de ajuste ficará em 0 até você preencher manualmente a quantidade a pedir nesse campo.">⚠</span>`
+          ? `<span class="row-warning hint" tabindex="0" data-tip="Item em ruptura sem consumo registrado nos últimos 3 meses: não há como calcular automaticamente a quantidade necessária. O campo 21 (Programação de ajuste) foi liberado: digite a quantidade a pedir e preencha a justificativa (21a).">⚠</span>`
           : '';
         semRow.querySelector('.sem-status').innerHTML =
           `<span class="status-badge ${status}"><span class="dot"></span>${label}</span>${warningHTML}`;
@@ -3472,7 +3507,7 @@ receber, 0);
         consumoM1, consumoM2, consumoM3, consumoMax, estoque, reservado, vencimento, receber, margem, fe,
         diasAteEntrega, term: item ? item.term : 'AMB', mesesCobertura, aConsumir, futuro, seguranca,
         necessaria, programacao, sugerida, excedente, pedidoExcedente,
-        manual: !!manualOverride[k]
+        manual: !!manualOverride[k], liberado: liberaAjuste
       });
 
     });
